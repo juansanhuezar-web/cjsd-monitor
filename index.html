@@ -1,0 +1,301 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Monitor C_JSD · Joule Studio Developer</title>
+<style>
+:root{--bg:#f4f6f9;--card:#fff;--ink:#1c2430;--mut:#6b7684;--line:#e3e7ee;--side:#0f1b2d;--side2:#16263d;--acc:#2563eb;--ok:#16a34a;--run:#d97706;--blk:#dc2626;--na:#94a3b8}
+*{box-sizing:border-box}body{margin:0;font:14px/1.45 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:var(--bg);color:var(--ink);display:flex;min-height:100vh}
+aside{width:230px;background:var(--side);color:#cbd5e1;display:flex;flex-direction:column;position:sticky;top:0;height:100vh;flex-shrink:0}
+.brand{display:flex;gap:10px;align-items:center;padding:16px}.logo{background:var(--acc);color:#fff;border-radius:8px;width:34px;height:34px;display:grid;place-items:center;font-weight:700}
+.brand b{color:#fff;display:block}.brand small{color:#8a9bb3}
+nav{flex:1;overflow:auto}nav a{display:block;padding:9px 16px;color:#cbd5e1;text-decoration:none;cursor:pointer;border-left:3px solid transparent}
+nav a small{display:block;color:#7d8da5;font-size:11px}nav a.on,nav a:hover{background:var(--side2);color:#fff;border-left-color:var(--acc)}
+.gl{padding:14px 16px;border-top:1px solid #23344f;font-size:12px}.gl .big{font-size:20px;color:#fff;font-weight:700;float:right}
+.bar{height:8px;background:#e5e7eb;border-radius:99px;overflow:hidden}.bar>i{display:block;height:100%;background:var(--ok);transition:width .3s}
+aside .bar{background:#23344f;margin-top:8px}
+main{flex:1;padding:18px 22px;min-width:0}
+h1{font-size:20px;margin:0}h2{font-size:16px;margin:18px 0 8px}.sub{color:var(--mut);font-size:12px}
+.top{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:12px}
+button,.btn{border:1px solid var(--line);background:#fff;border-radius:6px;padding:6px 10px;cursor:pointer;font:inherit;color:var(--ink)}
+button.pri{background:var(--ok);color:#fff;border-color:var(--ok)}button.dan{color:var(--blk);border-color:#f3c0c0}
+.filters{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px}.filters input,.filters select{border:1px solid var(--line);border-radius:6px;padding:6px 8px;font:inherit;background:#fff}
+.filters input[type=search]{flex:1;min-width:200px}
+table{width:100%;border-collapse:collapse;background:var(--card);border:1px solid var(--line);border-radius:8px;overflow:hidden}
+th{font-size:11px;text-transform:uppercase;color:var(--mut);text-align:left;padding:8px;border-bottom:1px solid var(--line);background:#fafbfc}
+td{padding:7px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+tr.grp td{background:#eef2f8;font-weight:600;cursor:pointer}tr.grp .bar{width:160px;display:inline-block;vertical-align:middle;margin-left:10px}
+tr.task:hover{background:#fafcff}.tt{cursor:pointer;font-weight:500}.tt .car{display:inline-block;width:14px;color:var(--mut)}
+.subs{margin:6px 0 2px 14px;padding:0;list-style:none}.subs li{padding:2px 0}.subs label{cursor:pointer}.subs input{margin-right:6px}
+.subs li.dn label{color:var(--mut);text-decoration:line-through}
+pre.code{white-space:pre-wrap;background:#0f172a;color:#e2e8f0;padding:10px;border-radius:6px;font-size:12px;margin:6px 0 6px 14px;position:relative}
+pre.code button{position:absolute;top:6px;right:6px;font-size:11px;padding:2px 6px}
+select.st{border-radius:99px;padding:3px 8px;border:1px solid var(--line);font-size:12px;font-weight:600}
+.st-Pendiente{background:#f1f5f9}.st-Encurso{background:#fef3c7;color:#92400e}.st-Hecho{background:#dcfce7;color:#166534}.st-Bloqueado{background:#fee2e2;color:#991b1b}.st-NA{background:#e2e8f0;color:#475569}
+.pill{display:inline-flex;align-items:center;gap:5px;font-size:12px}.dot{width:8px;height:8px;border-radius:50%}
+.Alta{background:var(--blk)}.Media{background:var(--run)}.Baja{background:var(--ok)}
+textarea.note{width:100%;min-width:160px;border:1px solid var(--line);border-radius:6px;font:12px inherit;padding:4px;resize:vertical;min-height:30px}
+.mini{width:70px}.mini .bar{height:6px}.mini small{color:var(--mut)}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-bottom:14px}
+.kpi{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:12px}.kpi b{font-size:24px;display:block}.kpi span{color:var(--mut);font-size:12px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:14px;margin-bottom:12px}
+.secrow{display:grid;grid-template-columns:1fr 220px 60px;gap:10px;align-items:center;padding:6px 0;border-bottom:1px dashed var(--line)}
+.kan{display:grid;grid-template-columns:repeat(5,minmax(180px,1fr));gap:10px;overflow:auto}
+.col{background:#eaeef4;border-radius:8px;padding:8px;min-height:200px}.col h3{font-size:12px;margin:2px 4px 8px;text-transform:uppercase;color:var(--mut)}
+.kc{background:#fff;border:1px solid var(--line);border-radius:6px;padding:8px;margin-bottom:6px;font-size:12px;cursor:grab}.kc small{color:var(--mut)}
+.col.over{outline:2px dashed var(--acc)}
+.timer{font-size:34px;font-weight:700;font-variant-numeric:tabular-nums}.warn{color:var(--blk)}
+.qa{border-left:4px solid var(--line)}.qa.ok{border-left-color:var(--ok)}.qa .ans{display:none;margin-top:8px;color:#334155}.qa.show .ans{display:block}
+.fi label{display:block;font-weight:600;font-size:12px;margin-top:8px}.fi textarea{width:100%;min-height:44px;border:1px solid var(--line);border-radius:6px;padding:6px;font:inherit}
+.log{font-size:12px;font-family:ui-monospace,monospace}.log div{padding:3px 0;border-bottom:1px solid var(--line)}
+.hide{display:none!important}
+@media(max-width:820px){body{flex-direction:column}aside{width:100%;height:auto;position:static}nav{display:flex;overflow:auto}nav a small{display:none}.gl{display:none}td:nth-child(5),th:nth-child(5),td:nth-child(6),th:nth-child(6){display:none}}
+</style>
+</head>
+<body>
+<aside>
+ <div class="brand"><div class="logo">JS</div><div><b>Monitor C_JSD</b><small>Joule Studio Developer</small></div></div>
+ <nav id="nav"></nav>
+ <div class="gl">AVANCE GLOBAL <span class="big" id="gpct">0%</span><div class="bar"><i id="gbar"></i></div><div id="gtxt" style="margin-top:6px"></div></div>
+</aside>
+<main id="main"></main>
+<script>
+// Datos del monitor C_JSD — derivados de la Guía paso a paso C_JSD (Joule Studio Developer)
+window.CJSD_DATA = {
+sections: [
+{ id:"S0", code:"PRE", title:"Antes de empezar (pruebas técnicas)", hint:"Hazlo 1–2 días antes: el examen no se puede pausar.", tasks:[
+ {id:"S0.1", t:"Micrófono funcionando", pri:"Alta", est:10, subs:[
+  "Probar micrófono en el SO (grabadora / configuración de sonido)",
+  "Volumen de entrada ≥ 70%",
+  "Dar permiso de micrófono al navegador para learning.sap.com",
+  "Dar permiso de micrófono al navegador para yoodli.com",
+  "Confirmar: sin micrófono el examen no parte"]},
+ {id:"S0.2", t:"Acceso de red a los sitios del examen", pri:"Alta", est:10, subs:[
+  "learning.sap.com carga correctamente",
+  "yoodli.com carga correctamente",
+  "Desconectar VPN corporativa",
+  "Verificar que no hay firewall/proxy corporativo bloqueando"]},
+ {id:"S0.3", t:"Calidad de internet", pri:"Alta", est:10, subs:[
+  "Test de velocidad: bajada ≥ 5 Mbps (ideal 10)",
+  "Latencia < 100 ms",
+  "Conectar por cable si es posible"]},
+ {id:"S0.4", t:"Configuración del navegador", pri:"Media", est:10, subs:[
+  "Zoom al 100%",
+  "Pop-ups desbloqueados para learning.sap.com",
+  "Cookies y JavaScript activos",
+  "Notificaciones del navegador habilitadas"]},
+ {id:"S0.5", t:"Cerrar apps que usen cámara/micrófono", pri:"Media", est:5, subs:[
+  "Cerrar Teams","Cerrar Zoom","Cerrar otras apps de videollamada / grabación"]},
+ {id:"S0.6", t:"Entender las reglas del intento", pri:"Alta", est:5, subs:[
+  "Al entrar al practice system corren 24 h para construir y rendir",
+  "Practice system y examen son pasos distintos (primero construir, luego Start Certification Exam)",
+  "Roleplay en inglés; se puede reintentar dentro de las 2 h; se entrega con Submit & Exit",
+  "NO cerrar la pestaña del examen (se pierde el intento)",
+  "Formato: 24 preguntas, máx. 60 min, aprobación 60%"]}
+]},
+{ id:"S1", code:"P1", title:"Paso 1 · Entrar al practice system", hint:"Solo con un bloque libre de 5–6 h seguidas.", tasks:[
+ {id:"S1.1", t:"Reservar bloque libre de 5–6 h", pri:"Alta", est:5, subs:[
+  "Agendar bloque en calendario","Avisar / bloquear interrupciones"]},
+ {id:"S1.2", t:"Abrir el Hands-on Practice", pri:"Alta", est:10, subs:[
+  "Ir al Learning Journey 'Developing with Joule Studio'",
+  "Abrir la tarjeta 'Hands-on Practice for Joule Studio Developer'",
+  "Si aparece 'at capacity': reintentar (de noche en Chile o temprano en la mañana)",
+  "Anotar hora de entrada (inicia el reloj de 24 h — usa el contador del Dashboard)"]},
+ {id:"S1.3", t:"Leer la guía de ejercicios del propio sistema", pri:"Alta", est:15, subs:[
+  "Abrir la guía de ejercicios del practice system",
+  "Comparar con esta guía: si las pantallas difieren, manda la del sistema",
+  "Anotar diferencias en la nota de esta tarea"]},
+ {id:"S1.4", t:"Confirmar plan de 24 h", pri:"Media", est:5, subs:[
+  "Billing Review Agent: 1,5–2 h (Paso 2)",
+  "Extensión Financial Closing Assistant: 1–1,5 h (Paso 3)",
+  "Ensayo en voz alta en inglés: 1 h (Paso 4 y Parte 2)",
+  "Roleplay: hasta 1 h (2 h de margen)"]}
+]},
+{ id:"S2", code:"P2", title:"Paso 2 · Customer Billing Review Agent (8 preguntas)", hint:"Agente desde cero. Ciclo Intent → PRD → Specification → Code → Testing → Deployment.", tasks:[
+ {id:"S2.1", t:"Crear el agente", pri:"Alta", est:5, subs:[
+  "En el inicio de Joule Studio: tile Agent → Create"]},
+ {id:"S2.2", t:"Solution y nombre", pri:"Alta", est:5, subs:[
+  "Elegir o crear una Solution (agrupa los assets ≈ paquete/transporte)",
+  "Nombrar: Customer Billing Review Agent"]},
+ {id:"S2.3", t:"Escribir el Intent Statement", pri:"Alta", est:10,
+  code:"Create an agent that reviews customer billing documents before they are released. The agent should check billing data against the sales order and pricing, detect anomalies such as missing items, wrong prices, duplicate invoices or incorrect quantities, classify each issue by severity, and recommend whether to release, correct or block the billing document, explaining the reason to the billing specialist.",
+  subs:["Si el ejercicio trae intent, usar el del ejercicio","Si no, pegar el intent sugerido (botón Copiar)","Verificar que menciona: datos a validar, anomalías, severidad, recomendación y explicación"]},
+ {id:"S2.4", t:"Elegir Quick Create o Iterative Track", pri:"Alta", est:10, subs:[
+  "Quick Create si el ejercicio está claro; Iterative Track si hay ambigüedad",
+  "Si Iterative: responder las preguntas de clarificación",
+  "ANOTAR cuál usaste y por qué (lo preguntan) → nota de esta tarea"]},
+ {id:"S2.5", t:"Revisar el PRD", pri:"Alta", est:15, subs:[
+  "Problema de negocio","Usuarios objetivo (billing specialist)","Requisitos funcionales","Métricas de éxito","Ajustar lo que no calce"]},
+ {id:"S2.6", t:"Revisar la especificación técnica", pri:"Alta", est:15, subs:[
+  "Arquitectura","Herramientas (tools)","Puntos de integración (MCP ≈ BAPI/RFC)","Restricciones / guardrails"]},
+ {id:"S2.7", t:"Revisar artefactos en File Explorer", pri:"Media", est:10, subs:[
+  "solution.yaml","Especificaciones","Assets","System prompt / LLM (si el ejercicio los muestra)"]},
+ {id:"S2.8", t:"Testing", pri:"Alta", est:20, subs:[
+  "Ejecutar las pruebas","Anotar resultados y cobertura","Probar caso normal (factura OK → release)","Probar caso con anomalía (p. ej. precio erróneo / duplicado → block/correct)"]},
+ {id:"S2.9", t:"Desplegar", pri:"Alta", est:10, subs:[
+  "Cambiar a Manage → Deploy","Confirmar estado 'Deployed'"]},
+ {id:"S2.10", t:"Probar en lenguaje natural", pri:"Media", est:10, subs:[
+  "Pregunta de prueba en Joule Work o panel de prueba","Guardar captura / respuesta"]},
+ {id:"S2.11", t:"Completar ficha del agente (inglés, 6 líneas)", pri:"Alta", est:15, subs:[
+  "Llenar la ficha en la vista 'Fichas'","Leerla en voz alta 2 veces"]}
+]},
+{ id:"S3", code:"P3", title:"Paso 3 · Extender Financial Closing Assistant (8 preguntas)", hint:"Clean core: el agente original no se modifica; la extensión es un artefacto aparte (≈ BAdI/enhancement).", tasks:[
+ {id:"S3.1", t:"Crear la extensión", pri:"Alta", est:5, subs:["En el inicio de Joule Studio: Extension → Create"]},
+ {id:"S3.2", t:"Seleccionar el agente en el Agent Catalog", pri:"Alta", est:10, subs:[
+  "Presionar el botón junto al campo Agent","Buscar Financial Closing Assistant (o el que indique el ejercicio)","Revisar descripción y puntos de extensión soportados","Presionar Select Agent"]},
+ {id:"S3.3", t:"Nombre e Intent Statement", pri:"Alta", est:10,
+  code:"Extend the standard Financial Closing Assistant to add our company's closing rules: before the period close, flag open items above a materiality threshold and missing accruals, and after the assistant runs, send a summary of blocking issues to the controller. Preserve the assistant's standard functionality.",
+  subs:["Nombrar la extensión","Usar el intent del ejercicio o el sugerido (botón Copiar)","Verificar: pre (antes del cierre) + post (resumen al controller) + preservar estándar"]},
+ {id:"S3.4", t:"Quick Create y Create", pri:"Media", est:5, subs:["Activar Quick Create si el requisito es claro","Presionar Create"]},
+ {id:"S3.5", t:"Revisar el PRD", pri:"Alta", est:10, subs:["Confirmar que preserva la funcionalidad estándar","Revisar reglas de cierre y umbral de materialidad"]},
+ {id:"S3.6", t:"Revisar File Explorer", pri:"Media", est:10, subs:["solution.yaml","Asset de extensión","Hooks generados (pre/post)","Tools generadas (MCP)"]},
+ {id:"S3.7", t:"Desplegar", pri:"Alta", est:10, subs:["Manage → Deploy","Verificar estado"]},
+ {id:"S3.8", t:"Probar desde Joule Work", pri:"Alta", est:10, subs:["Invocar el asistente estándar","Confirmar que la extensión se activa"]},
+ {id:"S3.9", t:"Dominar los puntos de extensión", pri:"Alta", est:15, subs:[
+  "Instructions: reglas de negocio, contexto, guardrails (≈ Customizing)",
+  "Tools (MCP): conectar sistemas/datos externos (≈ BAPI/RFC)",
+  "Hooks pre/post: lógica antes/después, p. ej. workflow n8n (≈ User exit / BAdI)",
+  "Saber explicar cuál usé y por qué"]},
+ {id:"S3.10", t:"Completar ficha de la extensión (inglés, 6 líneas)", pri:"Alta", est:15, subs:["Llenar la ficha en 'Fichas'","Leerla en voz alta 2 veces"]}
+]},
+{ id:"S4", code:"ENS", title:"Ensayo en voz alta (inglés)", hint:"1 h. Hilo: problema → intent → PRD → spec → artefactos → testing → deploy → gobernanza.", tasks:[
+ {id:"S4.1", t:"Ensayar Parte 1a (Billing Agent)", pri:"Alta", est:20, subs:["Recorrer el hilo completo en pantalla","Cronometrar (respuestas cortas)"]},
+ {id:"S4.2", t:"Ensayar Parte 1b (Extensión)", pri:"Alta", est:20, subs:["Recorrer el hilo completo en pantalla","Explicar punto de extensión elegido"]},
+ {id:"S4.3", t:"Ensayar Parte 2 (SAP AI Beyond the Build)", pri:"Alta", est:20, subs:["Practicar las 8 respuestas modelo (vista Simulacro)","Marcar cada una como dominada"]}
+]},
+{ id:"S5", code:"P4", title:"Paso 4 · Rendir el roleplay", hint:"Partes: 1a (8) Billing · 1b (8) Extensión · 2 (8) Beyond the Build.", tasks:[
+ {id:"S5.1", t:"Preparar pestañas antes de Start", pri:"Alta", est:10, subs:[
+  "Billing: PRD","Billing: especificación","Billing: File Explorer","Billing: resultados de testing","Billing: vista Manage",
+  "Extensión: PRD","Extensión: especificación","Extensión: File Explorer","Extensión: resultados de testing","Extensión: vista Manage"]},
+ {id:"S5.2", t:"Iniciar el examen", pri:"Alta", est:5, subs:["Elegir Roleplay with AI guidance","Aceptar términos","Activar alertas de tiempo","Presionar Start Certification Exam"]},
+ {id:"S5.3", t:"Parte 1a · Billing Agent (8 preguntas)", pri:"Alta", est:20, subs:["Compartir pantalla de Joule Studio cuando lo pida","Seguir el hilo problema → … → gobernanza","Mostrar en pantalla lo que mencionas"]},
+ {id:"S5.4", t:"Parte 1b · Extensión (8 preguntas)", pri:"Alta", est:20, subs:["Compartir pantalla","Seguir el hilo","Explicar clean core y punto de extensión"]},
+ {id:"S5.5", t:"Parte 2 · Beyond the Build (8 preguntas)", pri:"Alta", est:15, subs:["Arquitectura","AI Agent Hub","MCP / A2A","Multi-agente con supervisión humana"]},
+ {id:"S5.6", t:"Reintento (si sale mal y queda tiempo)", pri:"Baja", est:0, subs:["Evaluar tiempo restante","Reintentar roleplay"]},
+ {id:"S5.7", t:"Entregar", pri:"Alta", est:2, subs:["Presionar Submit & Exit antes de que venza el reloj"]}
+]}
+],
+qa: [
+ {q:"What is the role of SAP AI Agent Hub?", a:"It is the governance pillar of the SAP Business AI Platform: a vendor-agnostic command center to discover, register, verify, monitor and decommission agents, LLMs and MCP servers, SAP and non-SAP. Each agent gets a fact sheet with owner, capabilities and governance status; unverified agents stay pending."},
+ {q:"What is the difference between MCP and A2A?", a:"MCP connects one agent to tools and data. A2A connects agents with other agents so they can collaborate and delegate. Joule uses A2A to talk to external agents, and agents use MCP to consume tools."},
+ {q:"Why does SAP prefer A2A for third-party interoperability?", a:"External agents interact through governed agent interfaces instead of calling SAP tools directly, which preserves security, authorization and auditability."},
+ {q:"How do you integrate a pro-code agent built outside SAP?", a:"With Bring Your Own Agent: the agent exposes an A2A server endpoint and a Joule Scenario is configured to call it."},
+ {q:"How do you design a multi-agent workflow with human oversight?", a:"An orchestrator coordinates specialized agents. Agents analyze and recommend; critical actions such as postings or payments need human approval. Oversight scales with the risk tier, and every step is traceable."},
+ {q:"Why govern before scaling agents?", a:"Without central governance you get shadow agents with no owner and inconsistent compliance. Identity, least-privilege access, risk-based production approval and monitoring let you move from pilots to production safely."},
+ {q:"How are agent identities managed?", a:"SAP Cloud Identity Services manages agent identities alongside human ones, so agents get least-privilege access."},
+ {q:"What makes SAP agents different from generic AI?", a:"They are grounded in business context: LeanIX for architecture, Signavio for processes, the Knowledge Graph and domain models for business objects. Decisions can be validated against real business facts."}
+],
+fichas: [
+ {id:"F1", title:"Customer Billing Review Agent"},
+ {id:"F2", title:"Financial Closing Assistant — Extension"}
+],
+fichaFields: ["Problem it solves","How I built it (Intent → PRD → Spec, Quick/Iterative)","Tools / MCP / hooks used","SAP context grounding","How I tested it","Deployment & governance"]
+};
+
+</script>
+<script>
+const D=window.CJSD_DATA, KEY="cjsd-monitor-v1", STATES=["Pendiente","En curso","Hecho","Bloqueado","N/A"];
+const VIEWS=[["monitor","Monitor","Todas las tareas"],["dash","Dashboard","KPIs y avance"],["kanban","Tablero","Kanban por estado"],["plan","Plan 24 h","Bloques y contador"],["fichas","Fichas","Agentes (inglés)"],["sim","Simulacro","Preguntas Parte 2"],["act","Actividad","Bitácora"],["data","Datos","Exportar / importar"]];
+let S=load(), view=location.hash.slice(1)||"monitor", F={q:"",sec:"",st:"",pri:""}, open=new Set((()=>{try{return JSON.parse(localStorage.getItem(KEY+"-open")||"[]")}catch(e){return[]}})());
+function sure(b){if(b.dataset.c)return true;b.dataset.c=1;b.dataset.t=b.textContent;b.textContent="¿Seguro? Clic otra vez";setTimeout(()=>{if(b.isConnected){delete b.dataset.c;b.textContent=b.dataset.t}},4000);return false}
+function load(){try{return Object.assign({tasks:{},qa:{},fichas:{},log:[],plan:{}},JSON.parse(localStorage.getItem(KEY)||"{}"))}catch(e){return{tasks:{},qa:{},fichas:{},log:[],plan:{}}}}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S));localStorage.setItem(KEY+"-open",JSON.stringify([...open]))}catch(e){}side()}
+function T(id){return S.tasks[id]||(S.tasks[id]={st:"Pendiente",subs:{},note:"",upd:null})}
+function log(m){S.log.unshift({t:new Date().toISOString(),m});S.log=S.log.slice(0,500)}
+const esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const all=()=>D.sections.flatMap(s=>s.tasks.map(t=>({...t,sec:s})));
+function tprog(t){const x=T(t.id);if(x.st==="N/A")return null;if(x.st==="Hecho")return 1;const n=t.subs.length;if(!n)return 0;return t.subs.filter((_,i)=>x.subs[i]).length/n}
+function sprog(tasks){let a=0,n=0;tasks.forEach(t=>{const p=tprog(t);if(p!==null){a+=p;n++}});return n?a/n:0}
+const pct=p=>Math.round(p*100)+"%", fmt=d=>d?new Date(d).toLocaleString("es-CL",{dateStyle:"short",timeStyle:"short"}):"—";
+function side(){const p=sprog(all());gpct.textContent=pct(p);gbar.style.width=pct(p);const h=all().filter(t=>T(t.id).st==="Hecho").length;gtxt.textContent=h+" de "+all().length+" tareas hechas"}
+function nav(){document.getElementById("nav").innerHTML=VIEWS.map(v=>`<a class="${v[0]===view?"on":""}" href="#${v[0]}">${v[1]}<small>${v[2]}</small></a>`).join("")}
+window.onhashchange=()=>{view=location.hash.slice(1)||"monitor";render()};
+function render(){nav();side();({monitor,dash,kanban,plan,fichas,sim,act,data}[view]||monitor)()}
+// ---------- Monitor ----------
+function monitor(){
+ const m=document.getElementById("main"),list=all().filter(t=>{const x=T(t.id);const txt=(t.id+" "+t.t+" "+t.subs.join(" ")+" "+x.note).toLowerCase();
+  return(!F.q||txt.includes(F.q.toLowerCase()))&&(!F.sec||t.sec.id===F.sec)&&(!F.st||x.st===F.st)&&(!F.pri||t.pri===F.pri)});
+ let h=`<div class="top"><div><h1>Monitor de tareas</h1><div class="sub">${list.length} de ${all().length} tareas · ${all().reduce((a,t)=>a+t.subs.length,0)} subtareas</div></div>
+ <div><button onclick="expand(1)">Expandir todo</button> <button onclick="expand(0)">Contraer</button> <button class="pri" onclick="exportCSV()">⬇ CSV</button> <button onclick="exportJSON()">JSON</button></div></div>
+ <div class="filters"><input type="search" placeholder="Buscar tarea, subtarea o nota…" value="${esc(F.q)}" oninput="F.q=this.value;monitor();setTimeout(()=>{const i=document.querySelector('.filters input');i.focus();i.setSelectionRange(i.value.length,i.value.length)})">
+ <select onchange="F.sec=this.value;monitor()"><option value="">Sección: todas</option>${D.sections.map(s=>`<option value="${s.id}" ${F.sec===s.id?"selected":""}>${s.code} · ${esc(s.title)}</option>`).join("")}</select>
+ <select onchange="F.st=this.value;monitor()"><option value="">Estado: todos</option>${STATES.map(s=>`<option ${F.st===s?"selected":""}>${s}</option>`).join("")}</select>
+ <select onchange="F.pri=this.value;monitor()"><option value="">Prioridad: todas</option>${["Alta","Media","Baja"].map(s=>`<option ${F.pri===s?"selected":""}>${s}</option>`).join("")}</select>
+ <button onclick="F={q:'',sec:'',st:'',pri:''};monitor()">Limpiar</button></div>
+ <table><thead><tr><th style="width:60px">#</th><th>Tarea / subtareas</th><th style="width:80px">Avance</th><th style="width:120px">Estado</th><th style="width:70px">Prior.</th><th style="width:110px">Actualizado</th><th style="width:22%">Nota</th></tr></thead><tbody>`;
+ D.sections.forEach(s=>{const ts=list.filter(t=>t.sec.id===s.id);if(!ts.length)return;const p=sprog(s.tasks);
+  h+=`<tr class="grp"><td>${s.code}</td><td colspan="6">${esc(s.title)} <span class="bar"><i style="width:${pct(p)}"></i></span> ${pct(p)} <span class="sub">· ${esc(s.hint)}</span></td></tr>`;
+  ts.forEach(t=>{const x=T(t.id),p=tprog(t),o=open.has(t.id),done=t.subs.filter((_,i)=>x.subs[i]).length;
+   h+=`<tr class="task"><td class="sub">${t.id}</td><td><div class="tt" onclick="tog('${t.id}')"><span class="car">${o?"▾":"▸"}</span>${esc(t.t)} <span class="sub">(${done}/${t.subs.length}${t.est?" · ~"+t.est+" min":""})</span></div>
+   <div class="${o?"":"hide"}">${t.code?`<pre class="code"><button onclick="copy('${t.id}')">Copiar</button>${esc(t.code)}</pre>`:""}<ul class="subs">${t.subs.map((s,i)=>`<li class="${x.subs[i]?"dn":""}"><label><input type="checkbox" ${x.subs[i]?"checked":""} onchange="chk('${t.id}',${i},this.checked)">${esc(s)}</label></li>`).join("")}</ul></div></td>
+   <td class="mini">${p===null?"<small>N/A</small>":`<div class="bar"><i style="width:${pct(p)}"></i></div><small>${pct(p)}</small>`}</td>
+   <td><select class="st st-${x.st.replace(/\W/g,'')}" onchange="setSt('${t.id}',this.value)">${STATES.map(v=>`<option ${v===x.st?"selected":""}>${v}</option>`).join("")}</select></td>
+   <td><span class="pill"><span class="dot ${t.pri}"></span>${t.pri}</span></td><td class="sub">${fmt(x.upd)}</td>
+   <td><textarea class="note" placeholder="Nota…" onchange="note('${t.id}',this.value)">${esc(x.note)}</textarea></td></tr>`})});
+ m.innerHTML=h+"</tbody></table>"}
+function tog(id){open.has(id)?open.delete(id):open.add(id);save();monitor()}
+function expand(v){open=new Set(v?all().map(t=>t.id):[]);save();monitor()}
+function chk(id,i,v){const t=all().find(t=>t.id===id),x=T(id);x.subs[i]=v;x.upd=new Date().toISOString();const n=t.subs.filter((_,j)=>x.subs[j]).length;
+ const prev=x.st;if(n===t.subs.length)x.st="Hecho";else if(n>0&&(x.st==="Pendiente"||x.st==="Hecho"))x.st="En curso";else if(n===0&&x.st==="En curso")x.st="Pendiente";
+ log(`${id} · ${v?"✔":"✘"} ${t.subs[i]}`);if(prev!==x.st)log(`${id} · estado ${prev} → ${x.st}`);save();render()}
+function setSt(id,v){const x=T(id),t=all().find(t=>t.id===id);log(`${id} · estado ${x.st} → ${v}`);x.st=v;x.upd=new Date().toISOString();if(v==="Hecho")t.subs.forEach((_,i)=>x.subs[i]=true);save();render()}
+function note(id,v){const x=T(id);x.note=v;x.upd=new Date().toISOString();log(`${id} · nota actualizada`);save()}
+function copy(id){navigator.clipboard.writeText(all().find(t=>t.id===id).code).catch(()=>{});log(id+" · intent copiado");save()}
+// ---------- Dashboard ----------
+function counts(){const c={};STATES.forEach(s=>c[s]=0);all().forEach(t=>c[T(t.id).st]++);return c}
+function dash(){const c=counts(),A=all(),subs=A.reduce((a,t)=>a+t.subs.length,0),sd=A.reduce((a,t)=>a+t.subs.filter((_,i)=>T(t.id).subs[i]).length,0),
+ mins=A.filter(t=>T(t.id).st!=="Hecho"&&T(t.id).st!=="N/A").reduce((a,t)=>a+(t.est||0),0);
+ document.getElementById("main").innerHTML=`<div class="top"><div><h1>Dashboard</h1><div class="sub">Avance de la preparación C_JSD</div></div></div>
+ <div class="kpis"><div class="kpi"><b>${pct(sprog(A))}</b><span>Avance global</span></div><div class="kpi"><b>${c["Hecho"]}/${A.length}</b><span>Tareas hechas</span></div>
+ <div class="kpi"><b>${sd}/${subs}</b><span>Subtareas marcadas</span></div><div class="kpi"><b style="color:var(--run)">${c["En curso"]}</b><span>En curso</span></div>
+ <div class="kpi"><b style="color:var(--blk)">${c["Bloqueado"]}</b><span>Bloqueadas</span></div><div class="kpi"><b>~${Math.floor(mins/60)}h ${mins%60}m</b><span>Esfuerzo restante estimado</span></div>
+ <div class="kpi"><b>${D.qa.filter((_,i)=>S.qa[i]).length}/${D.qa.length}</b><span>Respuestas Parte 2 dominadas</span></div><div class="kpi"><b id="kt">—</b><span>Tiempo restante (24 h)</span></div></div>
+ <div class="card"><h2 style="margin-top:0">Avance por sección</h2>${D.sections.map(s=>{const p=sprog(s.tasks),h=s.tasks.filter(t=>T(t.id).st==="Hecho").length;
+ return `<div class="secrow"><a href="#monitor" onclick="F.sec='${s.id}'">${s.code} · ${esc(s.title)}</a><div class="bar"><i style="width:${pct(p)}"></i></div><b>${pct(p)}</b></div><div class="sub" style="margin:-2px 0 4px">${h}/${s.tasks.length} tareas hechas</div>`}).join("")}</div>
+ <div class="card"><h2 style="margin-top:0">Bloqueadas y en curso</h2>${A.filter(t=>["Bloqueado","En curso"].includes(T(t.id).st)).map(t=>`<div><span class="st st-${T(t.id).st.replace(/\W/g,'')}" style="font-size:11px;padding:1px 6px;border-radius:9px">${T(t.id).st}</span> ${t.id} ${esc(t.t)} <span class="sub">${esc(T(t.id).note)}</span></div>`).join("")||'<span class="sub">Nada en curso ni bloqueado.</span>'}</div>`;tick()}
+// ---------- Kanban ----------
+function kanban(){document.getElementById("main").innerHTML=`<div class="top"><div><h1>Tablero</h1><div class="sub">Arrastra tarjetas entre columnas para cambiar el estado</div></div></div><div class="kan">${STATES.map(s=>`<div class="col" ondragover="event.preventDefault();this.classList.add('over')" ondragleave="this.classList.remove('over')" ondrop="drop(event,'${s}')"><h3>${s} (${all().filter(t=>T(t.id).st===s).length})</h3>${all().filter(t=>T(t.id).st===s).map(t=>`<div class="kc" draggable="true" ondragstart="event.dataTransfer.setData('id','${t.id}')"><small>${t.id} · ${t.sec.code}</small><br>${esc(t.t)}<br><small>${pct(tprog(t)||0)} · ${t.pri}</small></div>`).join("")}</div>`).join("")}</div>`}
+function drop(e,s){e.preventDefault();setSt(e.dataTransfer.getData("id"),s)}
+// ---------- Plan 24h ----------
+const BLOCKS=[["Construir Customer Billing Review Agent","1,5–2 h","S2"],["Extender Financial Closing Assistant","1–1,5 h","S3"],["Ensayar en voz alta, en inglés","1 h","S4"],["Rendir el roleplay","hasta 1 h (2 h de margen)","S5"]];
+function plan(){const st=S.plan.start;document.getElementById("main").innerHTML=`<div class="top"><div><h1>Plan 24 h</h1><div class="sub">El reloj de 24 h parte al entrar al practice system</div></div></div>
+ <div class="card"><div class="sub">Tiempo restante</div><div class="timer" id="kt">—</div><div class="sub">Entrada: ${fmt(st)} · Límite: ${st?fmt(new Date(new Date(st).getTime()+864e5)):"—"}</div><br>
+ <button class="pri" onclick="startClock(this)">${st?"Reiniciar":"Iniciar"} contador (entré al practice system)</button> ${st?'<button class="dan" onclick="S.plan.start=null;log(\'Contador borrado\');save();plan()">Borrar contador</button>':""}</div>
+ <table><thead><tr><th>Bloque</th><th>Tiempo sugerido</th><th>Avance</th><th>Inicio real</th><th>Fin real</th><th></th></tr></thead><tbody>${BLOCKS.map((b,i)=>{const sec=D.sections.find(s=>s.id===b[2]),p=sprog(sec.tasks),r=S.plan["b"+i]||{};
+ return `<tr><td><a href="#monitor" onclick="F.sec='${b[2]}'">${b[0]}</a></td><td>${b[1]}</td><td class="mini"><div class="bar"><i style="width:${pct(p)}"></i></div><small>${pct(p)}</small></td><td>${fmt(r.s)}</td><td>${fmt(r.e)}</td>
+ <td><button onclick="blk(${i},'s')">Inicio</button> <button onclick="blk(${i},'e')">Fin</button></td></tr>`}).join("")}</tbody></table>`;tick()}
+function startClock(b){if(S.plan.start&&!sure(b))return;S.plan.start=new Date().toISOString();log("Contador 24 h iniciado");save();plan()}
+function blk(i,k){S.plan["b"+i]=S.plan["b"+i]||{};S.plan["b"+i][k]=new Date().toISOString();log(`Bloque ${BLOCKS[i][0]} · ${k==="s"?"inicio":"fin"}`);save();plan()}
+function tick(){const el=document.getElementById("kt");if(!el)return;if(!S.plan.start){el.textContent="sin iniciar";return}const r=new Date(S.plan.start).getTime()+864e5-Date.now();
+ if(r<=0){el.textContent="vencido";el.classList.add("warn");return}const h=Math.floor(r/36e5),m=Math.floor(r%36e5/6e4),s=Math.floor(r%6e4/1e3);el.textContent=`${h}h ${String(m).padStart(2,"0")}m ${String(s).padStart(2,"0")}s`;el.classList.toggle("warn",h<3)}
+setInterval(tick,1000);
+// ---------- Fichas ----------
+function fichas(){document.getElementById("main").innerHTML=`<div class="top"><div><h1>Fichas de agentes</h1><div class="sub">6 líneas en inglés por agente: es lo que muestras al avatar. Se guarda al escribir.</div></div></div>
+ ${D.fichas.map(f=>{const v=S.fichas[f.id]||{};const n=D.fichaFields.filter((_,i)=>(v[i]||"").trim()).length;return `<div class="card fi"><h2 style="margin-top:0">${esc(f.title)} <span class="sub">${n}/6 completas</span></h2>
+ ${D.fichaFields.map((q,i)=>`<label>${i+1}. ${q}</label><textarea onchange="fset('${f.id}',${i},this.value)">${esc(v[i]||"")}</textarea>`).join("")}</div>`}).join("")}`}
+function fset(id,i,v){S.fichas[id]=S.fichas[id]||{};S.fichas[id][i]=v;log(`Ficha ${id} · campo ${i+1} actualizado`);save()}
+// ---------- Simulacro ----------
+function sim(){document.getElementById("main").innerHTML=`<div class="top"><div><h1>Simulacro · Parte 2</h1><div class="sub">Responde en voz alta, luego revela la respuesta modelo y marca si la dominas.</div></div><div><button onclick="document.querySelectorAll('.qa').forEach(e=>e.classList.add('show'))">Mostrar todas</button></div></div>
+ ${D.qa.map((x,i)=>`<div class="card qa ${S.qa[i]?"ok":""}" id="qa${i}"><b>${i+1}. ${esc(x.q)}</b><div class="ans">${esc(x.a)}</div><br>
+ <button onclick="document.getElementById('qa${i}').classList.toggle('show')">Ver / ocultar respuesta</button> <label><input type="checkbox" ${S.qa[i]?"checked":""} onchange="S.qa[${i}]=this.checked;log('Simulacro P${i+1} '+(this.checked?'dominada':'pendiente'));save();sim()"> Dominada</label></div>`).join("")}`}
+// ---------- Actividad ----------
+function act(){document.getElementById("main").innerHTML=`<div class="top"><div><h1>Actividad</h1><div class="sub">Últimos ${S.log.length} cambios</div></div></div><div class="card log">${S.log.map(l=>`<div>${fmt(l.t)} — ${esc(l.m)}</div>`).join("")||"Sin actividad aún."}</div>`}
+// ---------- Datos ----------
+function data(){document.getElementById("main").innerHTML=`<div class="top"><div><h1>Datos</h1><div class="sub">El progreso se guarda en este navegador (localStorage). Exporta un respaldo para moverlo a otro equipo.</div></div></div>
+ <div class="card"><button class="pri" onclick="exportJSON()">⬇ Respaldo JSON</button> <button onclick="exportCSV()">⬇ CSV (Excel)</button>
+ <label class="btn">⬆ Importar JSON<input type="file" accept=".json" class="hide" onchange="importJSON(this.files[0])"></label>
+ <button class="dan" onclick="if(sure(this)){try{localStorage.removeItem(KEY)}catch(e){}S=load();render()}">Borrar progreso</button></div>
+ <div class="card"><h2 style="margin-top:0">Copiar / pegar respaldo</h2><div class="sub">Útil si la descarga está bloqueada: copia el texto, guárdalo y pégalo en otro equipo.</div><br>
+ <button onclick="navigator.clipboard.writeText(JSON.stringify(S)).then(()=>this.textContent='Copiado ✔',()=>{document.getElementById('bk').value=JSON.stringify(S)})">Copiar respaldo</button>
+ <button onclick="try{S=Object.assign(load(),JSON.parse(document.getElementById('bk').value));log('Respaldo pegado');save();render()}catch(e){this.textContent='Texto inválido'}">Restaurar desde texto</button>
+ <textarea id="bk" style="width:100%;min-height:90px;margin-top:8px;border:1px solid var(--line);border-radius:6px;padding:6px" placeholder="Pega aquí un respaldo JSON…"></textarea></div>`}
+function dl(name,txt,type){const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([txt],{type}));a.download=name;a.click()}
+function exportJSON(){dl("cjsd-progreso.json",JSON.stringify(S,null,1),"application/json")}
+function exportCSV(){const q=v=>'"'+String(v??"").replace(/"/g,'""')+'"';const rows=[["Sección","ID","Tarea","Subtarea","Hecha","Estado tarea","Prioridad","Nota"]];
+ all().forEach(t=>{const x=T(t.id);t.subs.forEach((s,i)=>rows.push([t.sec.title,t.id,t.t,s,x.subs[i]?"Sí":"No",x.st,t.pri,x.note]))});dl("cjsd-tareas.csv","﻿"+rows.map(r=>r.map(q).join(";")).join("\n"),"text/csv")}
+function importJSON(f){if(!f)return;f.text().then(t=>{try{S=Object.assign(load(),JSON.parse(t));log("Respaldo importado");save();render()}catch(e){}})}
+render();
+</script>
+</body>
+</html>
